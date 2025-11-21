@@ -3,6 +3,7 @@
 use App\Http\Controllers\MerchantController;
 use App\Http\Controllers\NearbyMerchantController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 
+    // Payment routes
+    Route::get('/orders/{order}/payment', [PaymentController::class, 'createPayment'])->name('payment.create');
+    Route::get('/orders/{order}/payment/success', [PaymentController::class, 'success'])->name('payment.success');
+    Route::get('/orders/{order}/payment/error', [PaymentController::class, 'error'])->name('payment.error');
+    Route::post('/orders/{order}/payment/check', [PaymentController::class, 'checkStatus'])->name('payment.check');
+
     Route::middleware(['role:merchant'])->group(function () {
         Route::get('/dashboard/merchant', function () {
             return 'Selamat datang Merchant!';
@@ -78,5 +85,8 @@ Route::middleware('auth')->prefix('api')->group(function () {
     Route::get('/merchants/nearby', [NearbyMerchantController::class, 'search']);
     Route::get('/merchants/all', [NearbyMerchantController::class, 'all']);
 });
+
+// Midtrans notification callback (no auth required - Midtrans will call this)
+Route::post('/payment/notification', [PaymentController::class, 'notification'])->name('payment.notification');
 
 require __DIR__ . '/auth.php';

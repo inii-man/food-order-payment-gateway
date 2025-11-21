@@ -15,6 +15,9 @@ class Order extends Model
         'delivery_latitude',
         'delivery_longitude',
         'distance_km',
+        'payment_status',
+        'payment_token',
+        'transaction_id',
     ];
 
     protected $casts = [

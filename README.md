@@ -22,6 +22,16 @@ A comprehensive food ordering platform built with Laravel 11, featuring **multi-
 -   ✅ **Order History** - View past orders with details
 -   ✅ **Distance Calculation** - Automatic delivery distance from merchant
 
+### Payment Gateway Integration
+
+-   ✅ **Midtrans Payment Integration** - Secure online payment processing
+-   ✅ **Multiple Payment Methods** - Credit Card, Bank Transfer, E-Wallet, Convenience Store
+-   ✅ **Snap Payment Popup** - User-friendly payment interface
+-   ✅ **Automatic Status Update** - Real-time payment status via callback
+-   ✅ **Payment Status Tracking** - Monitor payment status (pending, paid, failed, expired)
+-   ✅ **Manual Status Check** - Verify payment status on demand
+-   ✅ **Secure Transaction** - Server-side payment processing with encryption
+
 ### Geolocation Features
 
 -   ✅ **Browser Geolocation API** - Automatic location detection
@@ -50,6 +60,8 @@ A comprehensive food ordering platform built with Laravel 11, featuring **multi-
 -   Add multiple items to shopping cart
 -   Review and edit cart before checkout
 -   Place orders with delivery coordinates
+-   **Pay orders securely via Midtrans**
+-   **Track payment status in real-time**
 -   Track order status
 -   Update profile with delivery address
 
@@ -77,6 +89,7 @@ A comprehensive food ordering platform built with Laravel 11, featuring **multi-
 -   MySQL or other database system
 -   Laravel 11
 -   Modern browser with geolocation support
+-   Midtrans account (for payment features) - [Sign up here](https://dashboard.midtrans.com/)
 
 ## Installation
 
@@ -126,7 +139,28 @@ DB_USERNAME=your_database_user
 DB_PASSWORD=your_database_password
 ```
 
-### 7. Run database migrations with seeders
+### 7. Configure Midtrans Payment (Optional but Recommended)
+
+Edit the `.env` file and add Midtrans configuration:
+
+```env
+# Midtrans Configuration (Sandbox Mode)
+MIDTRANS_SERVER_KEY=your_sandbox_server_key
+MIDTRANS_CLIENT_KEY=your_sandbox_client_key
+MIDTRANS_IS_PRODUCTION=false
+MIDTRANS_IS_SANITIZED=true
+MIDTRANS_IS_3DS=true
+```
+
+**To get your keys:**
+1. Register at [Midtrans Dashboard](https://dashboard.midtrans.com/)
+2. Login and select **Sandbox** mode
+3. Go to **Settings > Access Keys**
+4. Copy Server Key and Client Key
+
+See `MIDTRANS_SETUP.md` for detailed setup instructions.
+
+### 8. Run database migrations with seeders
 
 ```bash
 php artisan migrate:fresh --seed
@@ -139,13 +173,13 @@ This will create:
 -   5 merchant accounts (one per merchant)
 -   5 customer accounts with different locations
 
-### 8. Create storage symbolic link
+### 9. Create storage symbolic link
 
 ```bash
 php artisan storage:link
 ```
 
-### 9. Build assets
+### 10. Build assets
 
 For development:
 
@@ -159,7 +193,7 @@ For production:
 npm run build
 ```
 
-### 10. Start the development server
+### 11. Start the development server
 
 ```bash
 php artisan serve
@@ -213,6 +247,9 @@ See `TEST_CREDENTIALS.md` for complete details.
 5. Add items to cart with "Tambah ke Keranjang"
 6. Click **🛒 Keranjang** button to review order
 7. Fill delivery details and submit order
+8. **Click "Bayar Sekarang" on order detail page**
+9. **Complete payment via Midtrans popup**
+10. **Track payment status automatically**
 
 ### For Merchants:
 
@@ -260,6 +297,16 @@ See `TEST_CREDENTIALS.md` for complete details.
 -   Order history with filtering
 -   Merchant-specific order views
 
+### Payment Processing
+
+-   **Midtrans Snap Integration** - Secure payment popup
+-   **Multiple Payment Methods** - Credit Card, Bank Transfer, E-Wallet, Convenience Store
+-   **Real-time Status Updates** - Automatic payment status via webhook
+-   **Payment Status Tracking** - View payment status (pending, paid, failed, expired, cancelled)
+-   **Manual Status Verification** - Check payment status on demand
+-   **Secure Transaction Handling** - Server-side processing with encryption
+-   **Sandbox Testing** - Test payments without real money
+
 ## 📁 Project Structure
 
 ```
@@ -271,13 +318,14 @@ app/
 │   │   ├── FoodMenuController.php
 │   │   ├── MerchantController.php
 │   │   ├── OrderController.php
+│   │   ├── PaymentController.php
 │   │   └── ProfileController.php
 │   └── Requests/
 │       └── ProfileUpdateRequest.php
 ├── Models/
 │   ├── FoodMenu.php
 │   ├── Merchant.php
-│   ├── Order.php
+│   ├── Order.php (with payment fields)
 │   ├── OrderItem.php
 │   └── User.php
 database/
@@ -302,7 +350,8 @@ resources/
 │   │   └── edit.blade.php (new UI)
 │   ├── orders/
 │   │   ├── index.blade.php
-│   │   └── show.blade.php
+│   │   ├── show.blade.php
+│   │   └── payment.blade.php
 │   └── profile/
 │       └── partials/
 │           └── update-profile-information-form.blade.php
@@ -340,9 +389,19 @@ npm run dev
 -   `QUICK_REFERENCE.md` - Developer quick reference
 -   `TEST_CREDENTIALS.md` - All test account details
 -   `MERCHANT_LOGIN_SYSTEM.md` - Merchant authentication guide
--   `PRESENTATION_SLIDES.md` - Project presentation
+-   `MIDTRANS_SETUP.md` - Midtrans payment integration guide
 
 ## 🆕 Recent Updates (November 2025)
+
+### v3.0 - Payment Gateway Integration
+
+-   💳 **Midtrans Payment Integration** - Complete payment gateway implementation
+-   🔄 **Automatic Payment Status Updates** - Real-time status via webhook callback
+-   ✅ **Multiple Payment Methods** - Credit Card, Bank Transfer, E-Wallet, Convenience Store
+-   🔍 **Manual Status Check** - Verify payment status on demand
+-   📊 **Payment Status Tracking** - Monitor payment status in order details
+-   🔒 **Secure Transaction Processing** - Server-side payment handling
+-   🧪 **Sandbox Testing Support** - Test payments without real money
 
 ### v2.0 - Shopping Cart & UI Overhaul
 
@@ -375,6 +434,15 @@ npm run dev
 -   Check merchant_id is set correctly
 -   Verify order items array structure
 
+### Payment not working?
+
+-   Verify Midtrans keys are set in `.env` file
+-   Check if callback URL is accessible (must be HTTPS in production)
+-   Use "Periksa Status Pembayaran" button to manually check status
+-   Check logs: `tail -f storage/logs/laravel.log | grep Midtrans`
+-   Ensure Midtrans notification URL is configured in dashboard
+-   For local testing, use tools like ngrok to expose localhost
+
 ## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
@@ -390,3 +458,4 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 -   OpenStreetMap for map tiles
 -   Bootstrap 5 for UI components
 -   Bootstrap Icons for icons
+-   Midtrans for payment gateway services

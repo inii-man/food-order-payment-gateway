@@ -59,6 +59,9 @@
                                         <th style="width: 22%">Alamat Pengiriman</th>
                                         <th style="width: 12%">Total Harga</th>
                                         <th style="width: {{ (Auth::user()->isMerchant() || Auth::user()->isAdmin()) ? '18%' : '15%' }}">Status</th>
+                                        @if(Auth::user()->isCustomer())
+                                            <th style="width: 12%">Status Pembayaran</th>
+                                        @endif
                                         <th style="width: 8%">Item</th>
                                         <th style="width: 8%">Aksi</th>
                                     </tr>
@@ -123,6 +126,21 @@
                                                     @endif
                                                 @endif
                                             </td>
+                                            @if(Auth::user()->isCustomer())
+                                                <td class="align-middle">
+                                                    @if($order->payment_status == 'paid')
+                                                        <span class="badge bg-success">Sudah Dibayar</span>
+                                                    @elseif($order->payment_status == 'pending')
+                                                        <span class="badge bg-warning text-dark">Menunggu Pembayaran</span>
+                                                    @elseif($order->payment_status == 'failed')
+                                                        <span class="badge bg-danger">Gagal</span>
+                                                    @elseif($order->payment_status == 'expired')
+                                                        <span class="badge bg-secondary">Kadaluarsa</span>
+                                                    @else
+                                                        <span class="badge bg-secondary">Belum Dibayar</span>
+                                                    @endif
+                                                </td>
+                                            @endif
                                             <td class="align-middle text-center">
                                                 <span class="badge bg-secondary">{{ $order->orderItems->count() }} item</span>
                                             </td>
